@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/magic-buckets.apk
+          cp docs/logo-512.png dist/magic-buckets.png
           sed "s#OWNER/REPO#${GITHUB_REPOSITORY}#g" app/manifest.json > dist/manifest.json
 
       - uses: actions/upload-artifact@v4
@@ -49,3 +50,4 @@ jobs:
           files: |
             dist/magic-buckets.apk
             dist/manifest.json
+            dist/magic-buckets.png

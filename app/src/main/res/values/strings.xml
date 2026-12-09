@@ -4,6 +4,6 @@
     <string name="extension_name">Magic Buckets</string>
     <string name="field_name">Magic Buckets</string>
     <string name="field_description">Xert Low/High/Peak XSS targets and how much you have filled this ride. Best as a full-width, one-row field.</string>
-    <!-- Replace OWNER/REPO once the GitHub repository exists. -->
-    <string name="manifest_url" translatable="false">https://github.com/OWNER/REPO/releases/latest/download/manifest.json</string>
+    <!-- Replace skieback/karoo-magic-buckets once the GitHub repository exists. -->
+    <string name="manifest_url" translatable="false">https://github.com/skieback/karoo-magic-buckets/releases/latest/download/manifest.json</string>
 </resources>

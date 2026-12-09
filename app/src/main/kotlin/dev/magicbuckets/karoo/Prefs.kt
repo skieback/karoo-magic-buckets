@@ -65,6 +65,11 @@ class Prefs(context: Context) {
         get() = sp.getString("targets_source", null)
         set(v) = sp.edit().putString("targets_source", v).apply()
 
+    /** Xert engine licence (from /oauth/v2/sdk/licence); works offline for ~30 days. */
+    var xertLicence: String?
+        get() = sp.getString("xert_licence", null)
+        set(v) = sp.edit().putString("xert_licence", v).apply()
+
     /** Simulated power so the field can be tried indoors without a power meter. */
     var demoMode: Boolean
         get() = sp.getBoolean("demo_mode", false)

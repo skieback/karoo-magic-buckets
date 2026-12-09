@@ -4,6 +4,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// Xert's native engine is a private, licensed download (Xert > Integrations > Partner Apps).
+// It is never committed here: put it in xert-engine/ (git-ignored) or let CI fetch it from the
+// private repo. Without it the app builds with the stand-in engine.
+val xertEngineDir = rootProject.file("xert-engine")
+val hasXertEngine = file("${xertEngineDir}/android/arm64-v8a/libxertengine.a").exists()
+
 android {
     namespace = "dev.magicbuckets.karoo"
     compileSdk = 35
@@ -22,6 +28,26 @@ android {
             ?: System.getenv("XERT_CLIENT_ID")?.takeIf { it.isNotBlank() }
             ?: "magic_buckets_for_karoo_lpswpl"
         buildConfigField("String", "XERT_CLIENT_ID", "\"$xertClientId\"")
+        buildConfigField("boolean", "XERT_NATIVE", hasXertEngine.toString())
+
+        if (hasXertEngine) {
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+            externalNativeBuild {
+                cmake {
+                    arguments += listOf("-DXERT_ENGINE_DIR=${xertEngineDir.absolutePath}", "-DANDROID_STL=c++_static")
+                }
+            }
+        }
+    }
+
+    if (hasXertEngine) {
+        externalNativeBuild {
+            cmake {
+                path = file("src/main/cpp/CMakeLists.txt")
+                version = "3.22.1"
+            }
+        }
+        ndkVersion = "27.0.12077973"
     }
 
     buildTypes {

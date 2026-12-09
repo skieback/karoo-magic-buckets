@@ -1,0 +1,1 @@
+/home/user/karoo-magic-buckets/app/build/intermediates/cxx/RelWithDebInfo/594x5r3n/obj/arm64-v8a

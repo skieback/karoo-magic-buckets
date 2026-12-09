@@ -1,0 +1,27 @@
+{
+  "buildFiles": [
+    "/home/user/karoo-magic-buckets/app/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/opt/android-sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/user/karoo-magic-buckets/app/.cxx/RelWithDebInfo/594x5r3n/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/opt/android-sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/user/karoo-magic-buckets/app/.cxx/RelWithDebInfo/594x5r3n/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "xert_jni::@6890427a1f51a3e7e1df": {
+      "artifactName": "xert_jni",
+      "abi": "arm64-v8a",
+      "output": "/home/user/karoo-magic-buckets/app/build/intermediates/cxx/RelWithDebInfo/594x5r3n/obj/arm64-v8a/libxert_jni.so",
+      "runtimeFiles": []
+    }
+  }
+}

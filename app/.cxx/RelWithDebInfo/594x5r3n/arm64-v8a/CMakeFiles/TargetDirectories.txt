@@ -1,0 +1,3 @@
+/home/user/karoo-magic-buckets/app/.cxx/RelWithDebInfo/594x5r3n/arm64-v8a/CMakeFiles/xert_jni.dir
+/home/user/karoo-magic-buckets/app/.cxx/RelWithDebInfo/594x5r3n/arm64-v8a/CMakeFiles/edit_cache.dir
+/home/user/karoo-magic-buckets/app/.cxx/RelWithDebInfo/594x5r3n/arm64-v8a/CMakeFiles/rebuild_cache.dir

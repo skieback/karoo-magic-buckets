@@ -1,19 +1,74 @@
 package dev.magicbuckets.karoo.engine
 
-/**
- * Placeholder for Xert's real engine (libxertengine.so via a small JNI bridge).
- *
- * Xert only serves the native library + licence to apps it has enabled. Once enabled:
- *  1. Add libxertengine.a + xert_engine.h under app/src/main/cpp and a CMakeLists.txt
- *     (Xert's sdk.md has a full CMake file and JNI bridge example).
- *  2. At app start: GET /oauth/v2/sdk/licence with the rider's token, pass it to xert_licence_set().
- *     It works offline for 30 days; renew when a week or less is left.
- *  3. Implement this class with: xert_engine_create(pp, ftp, hie), setDay/setTargets,
- *     xert_engine_push(engine, seconds, watts), xert_engine_metrics (xss low/high/peak),
- *     xert_engine_magic_buckets, xert_engine_destroy.
- *  4. Return it from [EngineProvider] instead of [StandInEngine].
- */
-object XertNativeEngine {
-    /** True once the JNI bridge is built in and the licence is accepted. */
-    fun isAvailable(): Boolean = false
+import dev.magicbuckets.karoo.BuildConfig
+import timber.log.Timber
+
+/** Raw JNI calls into Xert's engine (app/src/main/cpp/xert_jni.c). */
+object XertNative {
+    /** True when this build includes the engine (the private library was present at build time). */
+    val loaded: Boolean = BuildConfig.XERT_NATIVE && runCatching { System.loadLibrary("xert_jni") }
+        .onFailure { Timber.w(it, "xert_jni not loaded") }.isSuccess
+
+    const val LICENCE_OK = 1
+
+    external fun version(): String
+    external fun setLicence(licence: String): Int
+    external fun licenceStatus(): Int
+    external fun licenceExpires(): Double
+    external fun create(pp: Double, tp: Double, hieKj: Double): Long
+    external fun destroy(handle: Long)
+    external fun push(handle: Long, t: Double, watts: Double): Int
+    external fun setLtp(handle: Long, watts: Double)
+    external fun setTargets(handle: Long, low: Double, high: Double, peak: Double)
+    external fun metrics(handle: Long, out: DoubleArray)
+    external fun bucketState(handle: Long): String?
+
+    /** Sets a licence from GET /oauth/v2/sdk/licence. Returns Xert's code (1 = OK). */
+    fun applyLicence(licence: String?): Int {
+        if (!loaded || licence.isNullOrBlank()) return 0
+        return setLicence(licence).also { Timber.i("Xert licence set: $it, status ${licenceStatus()}") }
+    }
+
+    fun ready(): Boolean = loaded && licenceStatus() == LICENCE_OK
+}
+
+/** Xert's real engine behind [BucketEngine]. One engine per ride; use from one thread. */
+class XertNativeEngine private constructor(private var handle: Long, private val sig: Signature) : BucketEngine {
+    override val name = "Xert engine ${runCatching { XertNative.version() }.getOrDefault("")}".trim()
+
+    private var targets = Xss()
+    private val out = DoubleArray(5)
+
+    override fun setDay(targets: Xss, done: Xss) {
+        // Targets are what's left today, so the buckets start empty for this ride (as Xert's setTargets).
+        this.targets = targets
+        if (handle != 0L) XertNative.setTargets(handle, targets.low, targets.high, targets.peak)
+    }
+
+    override fun push(seconds: Long, watts: Double) {
+        if (handle != 0L) XertNative.push(handle, seconds.toDouble(), watts)
+    }
+
+    override fun state(): BucketState {
+        if (handle == 0L) return BucketState(targets, Xss(), "Engine closed")
+        XertNative.metrics(handle, out)
+        fun v(d: Double) = if (d.isNaN()) 0.0 else d
+        return BucketState(targets, Xss(v(out[0]), v(out[1]), v(out[2])), XertNative.bucketState(handle))
+    }
+
+    override fun close() {
+        if (handle != 0L) XertNative.destroy(handle)
+        handle = 0L
+    }
+
+    companion object {
+        /** Null when the engine isn't in this build or has no valid licence. */
+        fun createOrNull(sig: Signature): XertNativeEngine? {
+            if (!XertNative.ready()) return null
+            val h = XertNative.create(sig.pp, sig.ftp, sig.hie)
+            if (h == 0L) return null
+            if (sig.ltp > 0) XertNative.setLtp(h, sig.ltp)
+            return XertNativeEngine(h, sig)
+        }
+    }
 }

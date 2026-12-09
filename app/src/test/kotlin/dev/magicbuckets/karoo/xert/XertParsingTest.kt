@@ -24,4 +24,9 @@ class XertParsingTest {
         val t = XertParsing.tokens("""{"access_token":"a","refresh_token":"r","expires_in":3600,"token_type":"Bearer"}""")
         assertEquals("a", t.access); assertEquals("r", t.refresh); assertEquals(3600L, t.expiresInSec)
     }
+
+    @Test fun licence() {
+        val body = """{"licence":"xl1:your_app:1798384705:9c1f","client_id":"your_app","expires_at":"2026-12-27T15:18:25Z"}"""
+        assertEquals("xl1:your_app:1798384705:9c1f", XertParsing.licence(body))
+    }
 }

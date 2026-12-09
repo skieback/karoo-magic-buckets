@@ -1,6 +1,8 @@
 package dev.magicbuckets.karoo.engine
 
-/** Picks the engine. Swap in the real Xert engine here when it is available. */
+/** Xert's engine when it's built in and licensed, otherwise the stand-in. */
 object EngineProvider {
-    var factory: BucketEngineFactory = BucketEngineFactory { sig -> StandInEngine(sig) }
+    var factory: BucketEngineFactory = BucketEngineFactory { sig ->
+        XertNativeEngine.createOrNull(sig) ?: StandInEngine(sig)
+    }
 }

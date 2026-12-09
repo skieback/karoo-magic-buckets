@@ -18,6 +18,7 @@ import dev.magicbuckets.karoo.BuildConfig
 import dev.magicbuckets.karoo.Prefs
 import dev.magicbuckets.karoo.engine.BucketState
 import dev.magicbuckets.karoo.engine.EngineProvider
+import dev.magicbuckets.karoo.engine.XertNative
 import dev.magicbuckets.karoo.engine.Xss
 import dev.magicbuckets.karoo.xert.Pkce
 import dev.magicbuckets.karoo.xert.XertApi
@@ -88,6 +89,7 @@ class MainActivity : Activity() {
         label("\nBuckets fill only while a ride is recording. Add the \"Magic Buckets\" field to a ride page as a full-width, one-row field.", 13f)
         setContentView(ScrollView(this).apply { addView(col) })
 
+        XertNative.applyLicence(prefs.xertLicence)
         karoo.connect { }
         refresh(null)
     }
@@ -154,7 +156,9 @@ class MainActivity : Activity() {
             appendLine(if (prefs.signedIn) "Xert: signed in" else "Xert: not signed in")
             appendLine(if (t == null) "Targets: none" else "Targets: L %.1f  H %.1f  P %.1f (%s)".format(t.low, t.high, t.peak, prefs.targetsSource ?: "?"))
             appendLine(if (sig == null) "Signature: default (sign in to fetch yours)" else "Signature: FTP %.0f W, LTP %.0f W, HIE %.1f kJ, PP %.0f W".format(sig.ftp, sig.ltp, sig.hie, sig.pp))
-            append("Engine: ").append(EngineProvider.factory.create(sig ?: Prefs.DEFAULT_SIGNATURE).name)
+            append("Engine: ").append(
+                EngineProvider.factory.create(sig ?: Prefs.DEFAULT_SIGNATURE).also { it.close() }.name,
+            )
         }
         t?.let { if (low.text.isEmpty()) { low.setText("%.1f".format(it.low)); high.setText("%.1f".format(it.high)); peak.setText("%.1f".format(it.peak)) } }
         val w = resources.displayMetrics.widthPixels - 2 * (12 * resources.displayMetrics.density).toInt()

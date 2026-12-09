@@ -7,3 +7,6 @@ local.properties
 /captures
 *.keystore
 *.jks
+
+# Xert native engine: licensed, keep private. Never commit.
+/xert-engine/

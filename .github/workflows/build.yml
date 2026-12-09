@@ -22,6 +22,19 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
 
+      # Xert's native engine is licensed and kept private, so it lives in a private repo.
+      # XERT_ENGINE_TOKEN is a read-only token for that repo. Forks and PRs don't get it,
+      # and then the app builds with the stand-in engine.
+      - name: Fetch Xert engine (private)
+        env:
+          XERT_ENGINE_TOKEN: ${{ secrets.XERT_ENGINE_TOKEN }}
+        if: env.XERT_ENGINE_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          repository: skieback/xert-engine-private
+          token: ${{ secrets.XERT_ENGINE_TOKEN }}
+          path: xert-engine
+
       - name: Test and build APK
         env:
           # karoo-ext comes from GitHub Packages, which needs a token even for public packages.

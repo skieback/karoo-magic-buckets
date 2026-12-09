@@ -2,6 +2,7 @@ package dev.magicbuckets.karoo.xert
 
 import dev.magicbuckets.karoo.Prefs
 import dev.magicbuckets.karoo.engine.Signature
+import dev.magicbuckets.karoo.engine.XertNative
 import dev.magicbuckets.karoo.engine.Xss
 import dev.magicbuckets.karoo.http
 import io.hammerhead.karooext.KarooSystemService
@@ -60,7 +61,24 @@ class XertApi(private val karoo: KarooSystemService, private val prefs: Prefs) {
     suspend fun signature(): Signature =
         XertParsing.signature(get("/oauth/v2/training_info")) ?: throw XertException("No signature in training_info")
 
-    /** Pull targets + signature into prefs. Returns a short status line. */
+    /**
+     * Keeps the engine licence fresh: fetch when missing, rejected, or a week or less from expiry.
+     * Returns the licence status code (1 = OK), or 0 when the engine isn't in this build.
+     */
+    suspend fun ensureLicence(): Int {
+        if (!XertNative.loaded) return 0
+        var status = XertNative.applyLicence(prefs.xertLicence)
+        val expires = XertNative.licenceExpires()
+        val weekLeft = expires.isNaN() || expires * 1000 - System.currentTimeMillis() < 7L * 24 * 3600 * 1000
+        if (status != XertNative.LICENCE_OK || weekLeft) {
+            val lic = XertParsing.licence(get("/oauth/v2/sdk/licence")) ?: throw XertException("No licence in response")
+            status = XertNative.applyLicence(lic)
+            if (status == XertNative.LICENCE_OK) prefs.xertLicence = lic
+        }
+        return status
+    }
+
+    /** Pull targets + signature (+ engine licence) into prefs. Returns a short status line. */
     suspend fun sync(): String {
         val targets = todayRemainingTargets()
         prefs.targets = targets
@@ -68,6 +86,13 @@ class XertApi(private val karoo: KarooSystemService, private val prefs: Prefs) {
         runCatching { signature() }
             .onSuccess { prefs.signature = it }
             .onFailure { Timber.w(it, "signature fetch failed") }
-        return "Targets L %.1f / H %.1f / P %.1f".format(targets.low, targets.high, targets.peak)
+        val lic = runCatching { ensureLicence() }.onFailure { Timber.w(it, "licence fetch failed") }.getOrDefault(-99)
+        val engine = when (lic) {
+            0 -> ""
+            XertNative.LICENCE_OK -> " · Xert engine ready"
+            -99 -> " · engine licence: fetch failed"
+            else -> " · engine licence code $lic"
+        }
+        return "Targets L %.1f / H %.1f / P %.1f".format(targets.low, targets.high, targets.peak) + engine
     }
 }

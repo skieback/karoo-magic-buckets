@@ -1,0 +1,7 @@
+[
+{
+  "directory": "/home/user/karoo-magic-buckets/app/.cxx/RelWithDebInfo/594x5r3n/arm64-v8a",
+  "command": "/opt/android-sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang --target=aarch64-none-linux-android26 --sysroot=/opt/android-sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dxert_jni_EXPORTS -I/home/user/karoo-magic-buckets/xert-engine/android/arm64-v8a -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -o CMakeFiles/xert_jni.dir/xert_jni.c.o -c /home/user/karoo-magic-buckets/app/src/main/cpp/xert_jni.c",
+  "file": "/home/user/karoo-magic-buckets/app/src/main/cpp/xert_jni.c"
+}
+]

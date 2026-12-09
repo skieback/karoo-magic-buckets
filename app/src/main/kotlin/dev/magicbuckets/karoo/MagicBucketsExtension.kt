@@ -1,5 +1,6 @@
 package dev.magicbuckets.karoo
 
+import dev.magicbuckets.karoo.engine.XertNative
 import dev.magicbuckets.karoo.xert.XertApi
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.extension.KarooExtension
@@ -19,6 +20,8 @@ class MagicBucketsExtension : KarooExtension("magic-buckets", BuildConfig.VERSIO
 
     override fun onCreate() {
         super.onCreate()
+        // Set the saved engine licence before any engine is created; works offline.
+        XertNative.applyLicence(prefs.xertLicence)
         karoo.connect { connected ->
             Timber.i("karoo connected=$connected")
             if (!connected) return@connect

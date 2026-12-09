@@ -24,6 +24,10 @@ object XertParsing {
         )
     }
 
+    /** GET /oauth/v2/sdk/licence -> {"licence": "xl1:...", "client_id": ..., "expires_at": ...}. */
+    fun licence(body: String): String? =
+        (json.parseToJsonElement(body) as? JsonObject)?.str("licence")?.takeIf { it.isNotBlank() }
+
     /** GET /oauth/v2/training/today -> targets.remaining {low, high, peak}. */
     fun remainingTargets(body: String): Xss? {
         val o = json.parseToJsonElement(body) as? JsonObject ?: return null

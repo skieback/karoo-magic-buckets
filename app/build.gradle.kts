@@ -15,9 +15,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // Xert OAuth client id. Personal "My App" ids start with xa_ (Xert > Integrations > My App).
-        // Set XERT_CLIENT_ID in ~/.gradle/gradle.properties, local.properties-style -P flag, or env.
-        val xertClientId = (project.findProperty("XERT_CLIENT_ID") as String?) ?: System.getenv("XERT_CLIENT_ID") ?: ""
+        // Xert OAuth client id of the approved "Magic Buckets for Karoo" partner app.
+        // Public client (PKCE, no secret), so it is fine in source. Override with -PXERT_CLIENT_ID=... or env
+        // (e.g. a personal "My App" xa_ id for testing).
+        val xertClientId = (project.findProperty("XERT_CLIENT_ID") as String?)
+            ?: System.getenv("XERT_CLIENT_ID")?.takeIf { it.isNotBlank() }
+            ?: "magic_buckets_for_karoo_lpswpl"
         buildConfigField("String", "XERT_CLIENT_ID", "\"$xertClientId\"")
     }
 

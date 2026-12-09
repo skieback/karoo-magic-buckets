@@ -13,7 +13,7 @@ bucket fills, and a check mark replaces the label when it's full.
 |---|---|
 | Karoo extension + data field | Done |
 | Live power at 1 Hz while recording | Done |
-| Sign in with Xert on the Karoo (OAuth PKCE) | Done, untested against Xert |
+| Sign in with Xert on the Karoo (OAuth PKCE) | Done; partner app approved (`magic_buckets_for_karoo_lpswpl`), untested on device |
 | Today's remaining targets + signature from Xert | Done, untested against Xert |
 | Type targets in by hand | Done |
 | Demo mode (fake power, to try it indoors) | Done |
@@ -42,7 +42,7 @@ Needs JDK 17 and the Android SDK (Android Studio installs both).
    gpr.user=YOUR_GITHUB_USERNAME
    gpr.key=ghp_...
    ```
-2. Optional, for Xert sign-in: add your Xert client id (`xa_…` from Xert > Integrations > My App)
+2. The approved Xert client id is built in. To test with a personal one (`xa_…`), add
    to the same file as `XERT_CLIENT_ID=xa_...`.
 3. `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
 

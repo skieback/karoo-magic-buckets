@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Xert Magic Bucket colours (approximate; tweak to taste). -->
+    <color name="xert_low">#FF2F80ED</color>
+    <color name="xert_high">#FFF2C511</color>
+    <color name="xert_peak">#FFE5383B</color>
+    <color name="tile_empty">#FF2B2B2B</color>
+    <color name="title_grey">#FFB5B5B5</color>
+</resources>

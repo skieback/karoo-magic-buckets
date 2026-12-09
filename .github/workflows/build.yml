@@ -1,0 +1,51 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and build APK
+        env:
+          # karoo-ext comes from GitHub Packages, which needs a token even for public packages.
+          USERNAME: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: repository variable with your Xert client id (xa_...). Not a secret.
+          XERT_CLIENT_ID: ${{ vars.XERT_CLIENT_ID }}
+        run: ./gradlew testDebugUnitTest assembleRelease
+
+      - name: Prepare release files
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/magic-buckets.apk
+          sed "s#OWNER/REPO#${GITHUB_REPOSITORY}#g" app/manifest.json > dist/manifest.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magic-buckets
+          path: dist/
+
+      - name: Publish GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/magic-buckets.apk
+            dist/manifest.json

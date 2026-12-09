@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Sign-in page (WebView) talks to xertonline.com directly when the Karoo is on Wi-Fi. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".MagicBucketsApp"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_buckets"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.XertLoginActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".MagicBucketsExtension"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="io.hammerhead.karooext.KAROO_EXTENSION" />
+            </intent-filter>
+            <meta-data
+                android:name="io.hammerhead.karooext.EXTENSION_INFO"
+                android:resource="@xml/extension_info" />
+        </service>
+
+        <!-- Where the Karoo looks for updates. Point at your GitHub repo's latest release. -->
+        <meta-data
+            android:name="io.hammerhead.karooext.MANIFEST_URL"
+            android:value="@string/manifest_url" />
+    </application>
+</manifest>

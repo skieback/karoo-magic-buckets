@@ -3,10 +3,10 @@
   "packageName": "dev.magicbuckets.karoo",
   "iconUrl": "https://github.com/OWNER/REPO/releases/latest/download/magic-buckets.png",
   "latestApkUrl": "https://github.com/OWNER/REPO/releases/latest/download/magic-buckets.apk",
-  "latestVersion": "0.1.0",
-  "latestVersionCode": 1,
+  "latestVersion": "0.2.0",
+  "latestVersionCode": 2,
   "developer": "Scott",
   "description": "Xert Magic Buckets (Low / High / Peak XSS) as one full-width Karoo data field.",
-  "releaseNotes": "First test build. Uses a stand-in bucket calculator until Xert's engine is enabled.",
+  "releaseNotes": "Uses Xert's real Magic Buckets engine (sign in once on Wi-Fi to get the licence).",
   "tags": ["training"]
 }

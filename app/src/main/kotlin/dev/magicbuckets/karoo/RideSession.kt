@@ -31,6 +31,7 @@ object RideSession {
     @Volatile private var rideState: RideState = RideState.Idle
     private var engine: BucketEngine? = null
     private var rideSeconds = 0L
+    private val recent = ArrayDeque<Double>()
     private var job: Job? = null
 
     fun start(scope: CoroutineScope, karoo: KarooSystemService, prefs: Prefs) {
@@ -59,7 +60,9 @@ object RideSession {
                     rideSeconds++
                     val watts = if (prefs.demoMode) demoWatts(rideSeconds, prefs) else latestWatts
                     e.push(rideSeconds, watts)
-                    _state.value = e.state()
+                    recent.addLast(watts)
+                    while (recent.size > 10) recent.removeFirst()
+                    _state.value = e.state().copy(currentPower = averagePower(prefs.guidancePowerSeconds))
                 } else if (e == null) {
                     publishIdle(prefs)
                 }
@@ -77,7 +80,14 @@ object RideSession {
         val sig = prefs.signature ?: Prefs.DEFAULT_SIGNATURE
         engine = EngineProvider.factory.create(sig).also { it.setDay(prefs.targets ?: Xss()) }
         rideSeconds = 0
+        recent.clear()
         Timber.i("new ride: engine=${engine?.name} sig=$sig targets=${prefs.targets}")
+    }
+
+    /** Mean of the last [seconds] 1 Hz samples; null when off (0) or no samples yet. */
+    private fun averagePower(seconds: Int): Double? {
+        if (seconds <= 0 || recent.isEmpty()) return null
+        return recent.takeLast(seconds).average()
     }
 
     private fun endRide() {

@@ -1,3 +1,5 @@
 # ninja log v5
 0	59	1796830626115538816	CMakeFiles/xert_jni.dir/xert_jni.c.o	145a181ba8861a1b
 60	92	1796830626147538818	/home/user/karoo-magic-buckets/app/build/intermediates/cxx/RelWithDebInfo/594x5r3n/obj/arm64-v8a/libxert_jni.so	52fb9171d9bfa84b
+866	6514	1796926211609697868	CMakeFiles/xert_jni.dir/xert_jni.c.o	145a181ba8861a1b
+6514	9968	1796926215305698000	/home/user/karoo-magic-buckets/app/build/intermediates/cxx/RelWithDebInfo/594x5r3n/obj/arm64-v8a/libxert_jni.so	52fb9171d9bfa84b

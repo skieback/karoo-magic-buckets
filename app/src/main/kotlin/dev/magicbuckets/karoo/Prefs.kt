@@ -70,6 +70,11 @@ class Prefs(context: Context) {
         get() = sp.getString("xert_licence", null)
         set(v) = sp.edit().putString("xert_licence", v).apply()
 
+    /** Current power shown under the guidance target: seconds to average, 1 = instant, 0 = off. Default 3 s. */
+    var guidancePowerSeconds: Int
+        get() = sp.getInt("guidance_power_seconds", 3)
+        set(v) = sp.edit().putInt("guidance_power_seconds", v).apply()
+
     /** Simulated power so the field can be tried indoors without a power meter. */
     var demoMode: Boolean
         get() = sp.getBoolean("demo_mode", false)

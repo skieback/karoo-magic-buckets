@@ -10,4 +10,10 @@
         graphical="true"
         icon="@drawable/ic_buckets"
         typeId="buckets" />
+    <DataType
+        description="@string/guidance_description"
+        displayName="@string/guidance_name"
+        graphical="true"
+        icon="@drawable/ic_buckets"
+        typeId="guidance" />
 </ExtensionInfo>

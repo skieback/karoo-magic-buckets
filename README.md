@@ -1,11 +1,15 @@
 # Magic Buckets for Karoo
 
+Two full-width, one-row Karoo data fields for Xert Magic Buckets: **Magic Buckets** (below) and **XMB Guidance** (what to ride now: interval or recovery, target watts, timer, interval count, challenge level).
+
 A Hammerhead Karoo extension that shows Xert Magic Buckets as one full-width, one-row data field:
 three tiles (Low / High / Peak, in Xert blue / yellow / red). Each tile shows today's remaining
 target on top and what this ride has filled below. The colour rises from the bottom as the
 bucket fills, and a check mark replaces the label when it's full.
 
 ![field mockup](docs/field-mockup.png)
+
+![guidance mockup](docs/xmb-guidance-concept.png)
 
 ## Status (v0.1)
 

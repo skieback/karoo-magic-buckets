@@ -22,6 +22,7 @@ object XertNative {
     external fun setTargets(handle: Long, low: Double, high: Double, peak: Double)
     external fun metrics(handle: Long, out: DoubleArray)
     external fun bucketState(handle: Long): String?
+    external fun magicBuckets(handle: Long, out: DoubleArray): String?
 
     /** Sets a licence from GET /oauth/v2/sdk/licence. Returns Xert's code (1 = OK). */
     fun applyLicence(licence: String?): Int {
@@ -38,6 +39,7 @@ class XertNativeEngine private constructor(private var handle: Long, private val
 
     private var targets = Xss()
     private val out = DoubleArray(5)
+    private val mb = DoubleArray(15)
 
     override fun setDay(targets: Xss, done: Xss) {
         // Targets are what's left today, so the buckets start empty for this ride (as Xert's setTargets).
@@ -53,7 +55,17 @@ class XertNativeEngine private constructor(private var handle: Long, private val
         if (handle == 0L) return BucketState(targets, Xss(), "Engine closed")
         XertNative.metrics(handle, out)
         fun v(d: Double) = if (d.isNaN()) 0.0 else d
-        return BucketState(targets, Xss(v(out[0]), v(out[1]), v(out[2])), XertNative.bucketState(handle))
+        return BucketState(targets, Xss(v(out[0]), v(out[1]), v(out[2])), guidance = guidance())
+    }
+
+    private fun guidance(): Guidance? {
+        val packed = XertNative.magicBuckets(handle, mb) ?: return null
+        val state = packed.substringBefore('|')
+        val label = packed.substringAfter('|', "")
+        return Guidance(
+            state, mb[0], mb[1], mb[2], mb[3], mb[4], mb[5], mb[6], mb[7], mb[8], mb[9],
+            mb[10], mb[11], mb[12], mb[13], mb[14], label,
+        )
     }
 
     override fun close() {

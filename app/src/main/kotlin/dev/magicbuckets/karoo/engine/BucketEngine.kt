@@ -22,6 +22,36 @@ data class BucketState(
     val done: Xss,
     /** Short status, e.g. engine name or "No targets". */
     val note: String? = null,
+    /** Xert's Magic Buckets guidance (what to ride now); null without Xert's engine or before a ride. */
+    val guidance: Guidance? = null,
+    /** Current power for the guidance field, averaged as the rider chose; null when off or not riding. */
+    val currentPower: Double? = null,
+)
+
+/**
+ * Magic Buckets guidance from Xert's engine (XertMagicBuckets in xert_engine.h). Times in seconds,
+ * powers in watts; NaN where Xert doesn't know.
+ */
+data class Guidance(
+    /** START, WARMUP, READY, INTERVAL, RECOVERY, EASY, COOLDOWN, FINISHED or ENDURANCE. */
+    val state: String,
+    val target: Double,
+    val intervalPower: Double,
+    val recoveryPower: Double,
+    val endurancePower: Double,
+    val challengeLevel: Double,
+    val challengeTarget: Double,
+    val recoverTo: Double,
+    val intervalsDone: Double,
+    val intervalsTotal: Double,
+    val intervalDuration: Double,
+    val recoveryTimeLeft: Double,
+    val timeLeft: Double,
+    val stateTime: Double,
+    val intervalsLeft: Double,
+    val timerValue: Double,
+    /** ELAPSED, XSS LEFT, TIME LEFT, INT TIME or REC DUR. */
+    val timerLabel: String,
 )
 
 /**

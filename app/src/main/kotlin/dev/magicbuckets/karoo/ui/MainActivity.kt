@@ -9,6 +9,9 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.HorizontalScrollView
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -80,13 +83,27 @@ class MainActivity : Activity() {
             refresh("Targets saved")
         }
 
+        label("\nXMB Guidance: current power under the target")
+        val choices = listOf(3 to "3 s avg", 5 to "5 s avg", 10 to "10 s avg", 1 to "Instant", 0 to "Off")
+        RadioGroup(this).apply {
+            orientation = RadioGroup.HORIZONTAL
+            choices.forEachIndexed { i, (secs, name) ->
+                addView(RadioButton(this@MainActivity).apply {
+                    id = 1000 + i
+                    text = name
+                    isChecked = prefs.guidancePowerSeconds == secs
+                })
+            }
+            setOnCheckedChangeListener { _, checkedId -> prefs.guidancePowerSeconds = choices[checkedId - 1000].first }
+        }.also { col.addView(HorizontalScrollView(this).apply { addView(it) }) }
+
         CheckBox(this).apply {
             text = "Demo mode (fake power, for trying it indoors)"
             isChecked = prefs.demoMode
             setOnCheckedChangeListener { _, on -> prefs.demoMode = on }
         }.also { col.addView(it) }
 
-        label("\nBuckets fill only while a ride is recording. Add the \"Magic Buckets\" field to a ride page as a full-width, one-row field.", 13f)
+        label("\nBuckets fill only while a ride is recording. Add the \"Magic Buckets\" and \"XMB Guidance\" fields to a ride page, each full width and one row tall.", 13f)
         setContentView(ScrollView(this).apply { addView(col) })
 
         XertNative.applyLicence(prefs.xertLicence)

@@ -16,7 +16,7 @@ class MagicBucketsExtension : KarooExtension("magic-buckets", BuildConfig.VERSIO
     private val prefs by lazy { Prefs(this) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override val types by lazy { listOf(MagicBucketsDataType(extension)) }
+    override val types by lazy { listOf(MagicBucketsDataType(extension), GuidanceDataType(extension)) }
 
     override fun onCreate() {
         super.onCreate()

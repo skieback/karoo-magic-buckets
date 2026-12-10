@@ -1,6 +1,7 @@
 // JNI bridge: dev.magicbuckets.karoo.engine.XertNative <-> xert_engine.h
 #include <jni.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "xert_engine.h"
 
 #define FN(name) Java_dev_magicbuckets_karoo_engine_XertNative_##name
@@ -55,4 +56,20 @@ JNIEXPORT jstring JNICALL FN(bucketState)(JNIEnv *env, jobject self, jlong h) {
     XertMagicBuckets mb;
     if (!xert_engine_magic_buckets(ENG(h), &mb) || !mb.state) return NULL;
     return (*env)->NewStringUTF(env, mb.state);
+}
+
+/* Fills out[16] with the XertMagicBuckets numbers; returns "STATE|TIMER_LABEL", or null before targets are set.
+   Order: target, interval_power, recovery_power, endurance_power, challenge_level, challenge_target, recover_to,
+   intervals_done, intervals_total, interval_duration, recovery_time_left, time_left, state_time, intervals_left,
+   timer_value */
+JNIEXPORT jstring JNICALL FN(magicBuckets)(JNIEnv *env, jobject self, jlong h, jdoubleArray out) {
+    XertMagicBuckets mb;
+    if (!xert_engine_magic_buckets(ENG(h), &mb) || !mb.state) return NULL;
+    jdouble v[15] = {mb.target, mb.interval_power, mb.recovery_power, mb.endurance_power, mb.challenge_level,
+                     mb.challenge_target, mb.recover_to, mb.intervals_done, mb.intervals_total, mb.interval_duration,
+                     mb.recovery_time_left, mb.time_left, mb.state_time, mb.intervals_left, mb.timer_value};
+    (*env)->SetDoubleArrayRegion(env, out, 0, 15, v);
+    char buf[64];
+    snprintf(buf, sizeof buf, "%s|%s", mb.state, mb.timer_label ? mb.timer_label : "");
+    return (*env)->NewStringUTF(env, buf);
 }

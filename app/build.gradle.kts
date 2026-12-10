@@ -18,8 +18,8 @@ android {
         applicationId = "dev.magicbuckets.karoo"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         // Xert OAuth client id of the approved "Magic Buckets for Karoo" partner app.
         // Public client (PKCE, no secret), so it is fine in source. Override with -PXERT_CLIENT_ID=... or env

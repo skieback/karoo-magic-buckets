@@ -5,4 +5,6 @@
     <string name="field_name">Magic Buckets</string>
     <string name="field_description">Xert Low/High/Peak XSS targets and how much you have filled this ride. Best as a full-width, one-row field.</string>
     <string name="manifest_url" translatable="false">https://github.com/skieback/karoo-magic-buckets/releases/latest/download/manifest.json</string>
+    <string name="guidance_name">XMB Guidance</string>
+    <string name="guidance_description">Xert Magic Buckets guidance: interval or recovery, target watts, timer and interval count. Best as a full-width, one-row field.</string>
 </resources>

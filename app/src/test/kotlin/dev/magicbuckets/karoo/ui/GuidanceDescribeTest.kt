@@ -29,14 +29,16 @@ class GuidanceDescribeTest {
     }
 
     @Test fun enduranceDay() {
-        val v = GuidanceRenderer.describe(s(g("ENDURANCE", target = 175.0, label = "TIME LEFT"), now = 178.0))
-        assertEquals(Kind.REST, v.stateColour)
-        assertEquals("ENDURANCE PWR", v.targetLabel)
+        val v = GuidanceRenderer.describe(s(g("ENDURANCE", target = 175.0, label = "TIME LEFT").copy(timeLeft = 760.0), now = 178.0))
+        assertEquals(true, v.endurance)
+        assertEquals("XMB ENDURANCE", v.title)
+        assertEquals("Low XSS left 22.6", v.right)
+        assertEquals("TIME LEFT", v.timerLabel)
+        assertEquals("12:40", v.timer) // no hours under 60 min
+        assertEquals(17.4f / 40f, v.timerFill, 1e-4f)
+        assertEquals("175", v.target)
         assertEquals("now 178", v.now)
-        assertEquals("LOW XSS LEFT", v.timerLabel)
-        assertEquals("22.6", v.timer)
-        assertEquals("of 40.0", v.foot)
-        assertNull(v.recoverTo)
+        assertNull(v.challenge)
     }
 
     @Test fun readyShowsNextIntervalAndDoesNotJudgePower() {

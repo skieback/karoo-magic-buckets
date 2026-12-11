@@ -56,6 +56,8 @@ class GuidanceRenderer(context: Context) {
         val timerFill: Float,
         val timerColour: Kind,
         val foot: String,
+        /** Endurance-day layout: one wide time-left bar filling left to right + small target tile. */
+        val endurance: Boolean = false,
     )
 
     enum class Kind { WORK, REST, READY, NEUTRAL }
@@ -84,6 +86,13 @@ class GuidanceRenderer(context: Context) {
         val gap = w * 0.015f
         val top = titleH + pad
         val bottom = h - pad
+        if (v.endurance) {
+            val usable = w - 2 * pad - gap
+            val big = usable * 0.68f
+            enduranceBar(c, RectF(pad, top, pad + big, bottom), v)
+            targetTile(c, RectF(pad + big + gap, top, w - pad, bottom), v, compact = true)
+            return bmp
+        }
         val tw = (w - 2 * pad - 2 * gap) / 3f
         val r = List(3) { i -> RectF(pad + i * (tw + gap), top, pad + i * (tw + gap) + tw, bottom) }
         stateTile(c, r[0], v)
@@ -92,7 +101,7 @@ class GuidanceRenderer(context: Context) {
         return bmp
     }
 
-    private fun tileBg(c: Canvas, r: RectF, bg: Int, fillColour: Int? = null, frac: Float = 0f) {
+    private fun tileBg(c: Canvas, r: RectF, bg: Int, fillColour: Int? = null, frac: Float = 0f, horizontal: Boolean = false) {
         val radius = min(r.height(), r.width()) * 0.14f
         val shape = Path().apply { addRoundRect(r, radius, radius, Path.Direction.CW) }
         c.save()
@@ -101,7 +110,12 @@ class GuidanceRenderer(context: Context) {
         c.drawRect(r, fill)
         if (fillColour != null && frac > 0f) {
             fill.color = fillColour
-            c.drawRect(r.left, r.bottom - r.height() * frac.coerceIn(0f, 1f), r.right, r.bottom, fill)
+            val f = frac.coerceIn(0f, 1f)
+            if (horizontal) {
+                c.drawRect(r.left, r.top, r.left + r.width() * f, r.bottom, fill)
+            } else {
+                c.drawRect(r.left, r.bottom - r.height() * f, r.right, r.bottom, fill)
+            }
         }
         c.restore()
     }
@@ -148,12 +162,29 @@ class GuidanceRenderer(context: Context) {
         label(c, clText, cx, r.top + th * 0.93f, th * 0.11f, ink, maxW)
     }
 
-    private fun targetTile(c: Canvas, r: RectF, v: View) {
+    private fun enduranceBar(c: Canvas, r: RectF, v: View) {
+        tileBg(c, r, lowDark, low, v.timerFill, horizontal = true)
+        val th = r.height()
+        val cx = r.centerX()
+        val maxW = r.width() * 0.92f
+        label(c, v.timerLabel, cx, r.top + th * 0.22f, th * 0.11f, Color.WHITE, maxW)
+        label(c, v.timer, cx, r.top + th * 0.70f, th * 0.50f, Color.WHITE, maxW)
+        label(c, v.sub, cx, r.top + th * 0.92f, th * 0.12f, Color.WHITE, maxW)
+    }
+
+    private fun targetTile(c: Canvas, r: RectF, v: View, compact: Boolean = false) {
         tileBg(c, r, empty)
         val th = r.height()
         val cx = r.centerX()
         val maxW = r.width() * 0.9f
         label(c, v.targetLabel, cx, r.top + th * 0.22f, th * 0.11f, grey, maxW)
+        if (compact) {
+            // Endurance: the target barely changes, so keep it modest.
+            val y = if (v.now == null) r.top + th * 0.66f else r.top + th * 0.55f
+            label(c, if (v.target == "—") "—" else "${v.target} W", cx, y, th * 0.22f, Color.WHITE, maxW)
+            v.now?.let { label(c, it, cx, r.top + th * 0.85f, th * 0.15f, if (v.nowOff == 0) Color.WHITE else if (v.nowOff < 0) high else peak, maxW) }
+            return
+        }
         // With current power off, centre the target in the space below the label.
         val y = if (v.now == null) r.top + th * 0.70f else r.top + th * 0.58f
         label(c, v.target, cx, y, th * 0.36f, Color.WHITE, r.width() * 0.62f)
@@ -214,6 +245,7 @@ class GuidanceRenderer(context: Context) {
                 timerColour = Kind.NEUTRAL,
                 foot = "",
             )
+            if (g.state == "ENDURANCE") return enduranceView(state, g)
             val done = g.intervalsDone.takeIf { it.ok() }?.roundToInt() ?: 0
             val total = g.intervalsTotal.takeIf { it.ok() && it > 0 }?.roundToInt()
             val count = if (total != null) "Int $done / $total" else "Int $done"
@@ -293,6 +325,32 @@ class GuidanceRenderer(context: Context) {
                 timerFill = timerFill.coerceIn(0f, 1f),
                 timerColour = when (g.state) { "INTERVAL" -> Kind.WORK; "RECOVERY", "ENDURANCE" -> Kind.REST; else -> Kind.NEUTRAL },
                 foot = foot,
+            )
+        }
+
+        private fun enduranceView(state: BucketState, g: Guidance): View {
+            val now = state.currentPower
+            val t = g.target
+            val off = if (now == null || !t.ok() || t <= 0 || abs(now - t) <= t * 0.05) 0 else if (now < t) -1 else 1
+            val lowLeft = max(0.0, state.targets.low - state.done.low)
+            return View(
+                title = "XMB ENDURANCE",
+                right = "Low XSS left %.1f".format(lowLeft),
+                state = g.state,
+                sub = "steady ride · all Low",
+                stateColour = Kind.REST,
+                challenge = null,
+                recoverTo = null,
+                targetLabel = "TARGET",
+                target = watts(t),
+                now = now?.let { "now ${it.roundToInt()}" + when (off) { -1 -> " ▲"; 1 -> " ▼"; else -> "" } },
+                nowOff = off,
+                timerLabel = "TIME LEFT",
+                timer = clock(g.timeLeft),
+                timerFill = if (state.targets.low > 0) (state.done.low / state.targets.low).toFloat().coerceIn(0f, 1f) else 0f,
+                timerColour = Kind.REST,
+                foot = "",
+                endurance = true,
             )
         }
 

@@ -75,12 +75,21 @@ class Prefs(context: Context) {
         get() = sp.getInt("guidance_power_seconds", 3)
         set(v) = sp.edit().putInt("guidance_power_seconds", v).apply()
 
+    /** Local date (yyyy-MM-dd) the targets were last synced from Xert. */
+    var targetsDate: String?
+        get() = sp.getString("targets_date", null)
+        set(v) = sp.edit().putString("targets_date", v).apply()
+
+    val targetsAreToday: Boolean get() = targetsDate == today()
+
     /** Simulated power so the field can be tried indoors without a power meter. */
     var demoMode: Boolean
         get() = sp.getBoolean("demo_mode", false)
         set(v) = sp.edit().putBoolean("demo_mode", v).apply()
 
     companion object {
+        fun today(): String = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
         /** Used until a real signature is fetched from Xert. */
         val DEFAULT_SIGNATURE = Signature(ftp = 250.0, ltp = 190.0, hie = 20.0, pp = 900.0)
     }

@@ -3,10 +3,10 @@
   "packageName": "dev.magicbuckets.karoo",
   "iconUrl": "https://github.com/OWNER/REPO/releases/latest/download/magic-buckets.png",
   "latestApkUrl": "https://github.com/OWNER/REPO/releases/latest/download/magic-buckets.apk",
-  "latestVersion": "0.3.0",
-  "latestVersionCode": 3,
+  "latestVersion": "0.4.0",
+  "latestVersionCode": 4,
   "developer": "Scott",
   "description": "Xert Magic Buckets (Low / High / Peak XSS) as one full-width Karoo data field.",
-  "releaseNotes": "New XMB Guidance field: interval or recovery, target watts, timer and interval count.",
+  "releaseNotes": "Endurance-day layout for XMB Guidance; Karoo notifications when Xert targets update or fail; syncs at ride start if targets are stale.",
   "tags": ["training"]
 }

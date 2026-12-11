@@ -34,7 +34,9 @@ object RideSession {
     private val recent = ArrayDeque<Double>()
     private var job: Job? = null
 
-    fun start(scope: CoroutineScope, karoo: KarooSystemService, prefs: Prefs) {
+    val riding: Boolean get() = rideState is RideState.Recording || rideState is RideState.Paused
+
+    fun start(scope: CoroutineScope, karoo: KarooSystemService, prefs: Prefs, sync: TargetSync) {
         if (job != null) return
         publishIdle(prefs)
         job = scope.launch {
@@ -48,13 +50,29 @@ object RideSession {
                     val prev = rideState
                     rideState = rs
                     Timber.d("ride state $prev -> $rs")
-                    if (rs is RideState.Recording && engine == null) newRide(prefs)
-                    if (rs is RideState.Idle && prev !is RideState.Idle) endRide()
+                    if (rs is RideState.Recording && engine == null) {
+                        synchronized(this@RideSession) { newRide(prefs) }
+                        // Targets from an earlier day: fetch today's now and use them if they arrive
+                        // in the first couple of minutes (nothing meaningful filled yet).
+                        if (!prefs.targetsAreToday) launch {
+                            val fresh = sync.sync() ?: return@launch
+                            synchronized(this@RideSession) { if (rideSeconds < 120) engine?.setDay(fresh) }
+                        }
+                    }
+                    if (rs is RideState.Idle && prev !is RideState.Idle) synchronized(this@RideSession) { endRide() }
                 }
             }
             // 1 Hz ticker: Xert's engine wants exactly one sample per second.
             while (isActive) {
                 delay(1000)
+                synchronized(this@RideSession) { tick(prefs) }
+            }
+        }
+    }
+
+    // One engine, one thread at a time (Xert's engine isn't thread-safe): callers hold the lock.
+    private fun tick(prefs: Prefs) {
+        run {
                 val e = engine
                 if (e != null && rideState is RideState.Recording) {
                     rideSeconds++
@@ -66,14 +84,13 @@ object RideSession {
                 } else if (e == null) {
                     publishIdle(prefs)
                 }
-            }
         }
     }
 
     fun stop() {
         job?.cancel()
         job = null
-        endRide()
+        synchronized(this) { endRide() }
     }
 
     private fun newRide(prefs: Prefs) {

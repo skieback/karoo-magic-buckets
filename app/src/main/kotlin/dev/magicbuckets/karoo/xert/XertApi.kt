@@ -82,6 +82,7 @@ class XertApi(private val karoo: KarooSystemService, private val prefs: Prefs) {
     suspend fun sync(): String {
         val targets = todayRemainingTargets()
         prefs.targets = targets
+        prefs.targetsDate = Prefs.today()
         prefs.targetsSource = "Xert, synced ${java.text.SimpleDateFormat("EEE HH:mm").format(java.util.Date())}"
         runCatching { signature() }
             .onSuccess { prefs.signature = it }
